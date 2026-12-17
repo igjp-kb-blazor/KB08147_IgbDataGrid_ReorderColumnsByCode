@@ -1,0 +1,64 @@
+﻿@page "/"
+
+@using KB8147_BlazorSampleApp1.Model
+@using System.Collections.ObjectModel
+@using IgniteUI.Blazor.Controls
+@inject IIgniteUIBlazor IgniteUIBlazor;
+
+<PageTitle>Index</PageTitle>
+
+<div>
+<button @onclick="Swap1and2columns">1列目と2列目を入れ替える</button>
+</div>
+
+<div style="margin: 1em">
+    <IgbDataGrid Height="300px" Width="100%"
+        @ref="DataGridRef"
+        DataSource="People"
+        AutoGenerateColumns="false"
+        PrimaryKey="PrimaryKeys">
+        <IgbTextColumn Name="ID" Field="ID" HeaderText="ID" />
+        <IgbTextColumn Name="Name" Field="Name" HeaderText="氏名" />
+        <IgbTextColumn Name="Prefecture" Field="Prefecture" HeaderText="県" />
+        <IgbNumericColumn Name="Age" Field="Age" HeaderText="年齢" />
+    </IgbDataGrid>
+</div>
+
+@code
+{
+    private ObservableCollection<Person> People;
+    private string[] PrimaryKeys = new String[] { "ID" };
+    public IgbDataGrid DataGridRef;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        IgbDataGridModule.Register(IgniteUIBlazor);
+
+        String[] familyNames = new String[] { "田沢", "玉木", "稲垣", "石橋", "小柳", "池上", "安東", "梅原", "栗林", "岸本", "白石", "杉山", "丹野", "深谷", "赤塚", "小林", "磯野", "北山", "重松", "河田", "宮沢", "坪田", "神戸", "金沢", "倉橋", "豊田", "名取", "植村", "山形", "島崎", "西口", "長島", "土居", "谷口", "長崎", "塚本", "石野", "小野寺", "阪本", "石川", "毛利", "古賀", "柳原", "清田", "陳", "三木", "篠原", "平松", "塩田", "桜田" };
+        String[] givenNames = new string[] { "泰三", "裕美子", "幸男", "幸春", "穂香", "一憲", "俊光", "雅之", "季衣", "治虫", "真実", "蒼", "一輝", "重彦", "葵衣", "宏寿", "昌己", "華音", "陽向", "広吉", "夕映", "竹男", "理津子", "奏音", "亜衣", "美代子", "勉", "俊郎", "竜也", "花奈子", "岩夫", "幸平", "瑞稀", "朋之", "信一", "春菜", "優菜", "百恵", "新太郎", "奈緒子", "萌香", "淳", "紗奈", "柚咲", "武一", "豊子", "恵利", "優", "光", "和子" };
+        String[] prefectures = new string[] { "東京都", "神奈川県", "大阪府", "京都府" };
+
+        Random rnd = new Random();
+
+        People = new ObservableCollection<Person>();
+        for (int i = 0; i < 10; i++)
+        {
+            People.Add(new Person()
+            {
+                ID = rnd.Next(1, 100).ToString("D02") + "-" + i.ToString("D04"),
+                Name = familyNames[rnd.Next(familyNames.Length)] + " " + givenNames[rnd.Next(givenNames.Length)],
+                Prefecture = prefectures[rnd.Next(prefectures.Length)],
+                Age = rnd.Next(20, 81)
+            });
+        }
+        this.PrimaryKeys = new string[] { "ID" };
+    }
+
+    private void Swap1and2columns()
+    {
+        IgbColumn colToMove = DataGridRef.ActualColumns[0];
+        DataGridRef.ActualColumns.RemoveAt(0);
+        DataGridRef.ActualColumns.Insert(1, colToMove);
+    }
+}
